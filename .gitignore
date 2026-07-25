@@ -1,0 +1,9 @@
+node_modules/
+data/state.json
+data/session.json
+data/world-cache.json
+data/corp-ca.pem
+*.log
+.DS_Store
+.env
+dist/

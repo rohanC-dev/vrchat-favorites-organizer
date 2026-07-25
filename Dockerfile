@@ -1,0 +1,13 @@
+FROM node:20-alpine
+WORKDIR /app
+
+# Zero runtime dependencies — just copy the source.
+COPY . .
+
+# Writable data dir for the shared world cache.
+RUN mkdir -p /app/data && chown -R node:node /app
+USER node
+
+ENV NODE_ENV=production PORT=3000
+EXPOSE 3000
+CMD ["node", "server.js"]

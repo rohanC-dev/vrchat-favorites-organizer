@@ -1,0 +1,13 @@
+.git
+node_modules
+data
+scripts
+*.log
+Dockerfile
+.dockerignore
+.gitignore
+.env
+docker-compose.yml
+Caddyfile
+dist
+electron-main.cjs

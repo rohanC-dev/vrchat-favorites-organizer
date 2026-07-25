@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VRChat Favorites Organizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+    <span class="grain"></span>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-text">
+        <h1>Favorites Organizer</h1>
+        <p class="brand-sub">Drag your VRChat favorites into folders</p>
+      </div>
+    </div>
+    <div class="tabs" id="tabs" role="tablist">
+      <button class="tab active" data-tab="worlds" role="tab" aria-selected="true">Worlds</button>
+      <button class="tab" data-tab="avatars" role="tab" aria-selected="false">Avatars</button>
+      <button class="tab" data-tab="friends" role="tab" aria-selected="false">Friends</button>
+    </div>
+    <div class="search">
+      <span class="search-icon" id="searchIcon"></span>
+      <input id="searchInput" type="search" placeholder="Search worlds, authors, tags…" autocomplete="off" />
+    </div>
+    <div class="account-wrap">
+      <button id="accountBtn" class="account" title="Account"></button>
+      <div id="accountMenu" class="menu hide"></div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <span>Folders</span>
+      </div>
+      <nav id="folderList" class="folder-list"></nav>
+      <p class="sidebar-hint">
+        <span class="hint-dot"></span>
+        Shift or Ctrl-click to select several, then drag them onto a folder.
+      </p>
+    </aside>
+
+    <main class="content">
+      <div class="content-head">
+        <div>
+          <h2 id="viewTitle">All Worlds</h2>
+          <span id="viewCount" class="muted"></span>
+          <span id="selectionInfo" class="selection-info hide">
+            <span id="selectionCount">0 selected</span>
+            <button id="actBoop" class="selection-act hide" type="button">Boop</button>
+            <button id="actInvite" class="selection-act hide" type="button">Request invite</button>
+            <button id="selectionClear" class="selection-clear">Clear</button>
+          </span>
+        </div>
+        <label class="sort">
+          Sort
+          <select id="sortSelect">
+            <option value="name">Name (A–Z)</option>
+            <option value="author">Author</option>
+            <option value="favorites">Most favorited</option>
+            <option value="recent">Recently added</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="worldGrid" class="world-grid"></div>
+
+      <div id="emptyState" class="empty hide">
+        <div class="empty-art">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          </svg>
+        </div>
+        <p class="empty-title">Nothing here yet</p>
+        <p class="muted" id="emptyMsg">Drag some worlds into this folder.</p>
+      </div>
+
+      <div id="connectState" class="connect hide">
+        <div class="connect-art">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 7h3a5 5 0 0 1 0 10h-3M9 7H6a5 5 0 0 0 0 10h3M8 12h8"/>
+          </svg>
+        </div>
+        <h2 class="connect-title">Connect your VRChat account</h2>
+        <p class="muted">Log in to organize your favorite worlds into groups.</p>
+        <button class="btn-primary" id="connectBtn">Connect VRChat account</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Folder editor popover -->
+  <div id="folderEditor" class="popover hide">
+    <label class="pop-label" for="folderNameInput">Folder name</label>
+    <input id="folderNameInput" type="text" maxlength="40" />
+    <div class="pop-label">Color</div>
+    <div id="colorSwatches" class="swatches"></div>
+    <div class="pop-actions">
+      <button id="folderDeleteBtn" class="btn-danger"></button>
+      <button id="folderEditorDone" class="btn-primary">Done</button>
+    </div>
+  </div>
+
+  <!-- Boop / Request-invite action menu -->
+  <div id="actionMenu" class="popover action-menu hide"></div>
+
+  <!-- Login / 2FA modal -->
+  <div id="authModal" class="modal hide">
+    <div class="modal-card">
+      <button class="modal-close" id="authClose" title="Close">&times;</button>
+      <div id="authStep1">
+        <h3 class="modal-title">Connect your VRChat account</h3>
+        <p class="modal-sub">Organize your real favorite worlds. Your credentials are sent straight to VRChat through your local server and are never stored.</p>
+        <label class="field">Username or email
+          <input id="authUser" type="text" autocomplete="username" />
+        </label>
+        <label class="field">Password
+          <input id="authPass" type="password" autocomplete="current-password" />
+        </label>
+        <p class="auth-error hide" id="authError1"></p>
+        <button class="btn-primary wide" id="authLogin">Log in</button>
+      </div>
+      <div id="authStep2" class="hide">
+        <h3 class="modal-title">Two-factor authentication</h3>
+        <p class="modal-sub" id="auth2faHint">Enter your verification code.</p>
+        <label class="field">Code
+          <input id="authCode" type="text" inputmode="numeric" autocomplete="one-time-code" />
+        </label>
+        <p class="auth-error hide" id="authError2"></p>
+        <div class="modal-actions">
+          <button class="btn-ghost" id="authBack">Back</button>
+          <button class="btn-primary" id="authVerify">Verify</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div id="loading" class="loading hide">
+    <div class="spinner"></div>
+    <p id="loadingMsg">Loading…</p>
+  </div>
+
+  <div id="toasts" class="toasts"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

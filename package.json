@@ -1,0 +1,43 @@
+{
+  "name": "vrchat-world-organizer",
+  "version": "1.0.0",
+  "description": "Organize your favorited VRChat worlds into folders with a clean drag-and-drop UI.",
+  "type": "module",
+  "main": "electron-main.cjs",
+  "scripts": {
+    "start": "node server.js",
+    "check-vrchat": "node scripts/vrchat-check.mjs",
+    "app": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "vrchat",
+    "worlds",
+    "organizer",
+    "favorites"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.vrchat.favoritesorganizer",
+    "productName": "VRChat Favorites Organizer",
+    "directories": { "output": "dist" },
+    "files": [
+      "electron-main.cjs",
+      "server.js",
+      "sessions.js",
+      "vrchat.js",
+      "vrchatStore.js",
+      "authStore.js",
+      "public/**",
+      "package.json"
+    ],
+    "win": { "target": "portable" }
+  }
+}

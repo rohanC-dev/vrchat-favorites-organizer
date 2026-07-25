@@ -1,0 +1,44 @@
+# Production deploy for an Oracle Cloud Always Free VM (or any Docker host).
+#
+#   1. cp .env.example .env   and edit SITE_ADDRESS + VRCHAT_USER_AGENT
+#   2. docker compose up -d --build
+#
+# Caddy terminates HTTPS (automatic Let's Encrypt cert) and reverse-proxies to the
+# app over the private compose network. The app itself is never exposed to the host,
+# so visitors can only reach it through TLS.
+
+services:
+  app:
+    build: .
+    image: vrc-organizer
+    restart: unless-stopped
+    environment:
+      # Served over HTTPS by Caddy, so mark the session cookie Secure.
+      SECURE_COOKIES: "1"
+      DATA_DIR: /app/data
+      VRCHAT_USER_AGENT: ${VRCHAT_USER_AGENT:?set VRCHAT_USER_AGENT in .env}
+    volumes:
+      # Persist the shared world cache across container recreates.
+      - app-data:/app/data
+    expose:
+      - "3000"          # visible only to other compose services, not the host
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"         # needed for the HTTP-01 ACME challenge + HTTP->HTTPS redirect
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data      # provisioned certificates (keep this to avoid re-issuing)
+      - caddy-config:/config
+    depends_on:
+      - app
+
+volumes:
+  app-data:
+  caddy-data:
+  caddy-config:
